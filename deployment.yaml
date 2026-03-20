@@ -40,13 +40,17 @@ spec:
             - |
               # set -e
               # Only pull if /model is empty
-              if [ -z "$(ls -A /model)" ]; then
+              
+              ls -la /model
+              ls -la /model/lost+found
+              
+              #if [ -z "$(ls -A /model)" ]; then
                 echo "Pulling model..."
                 oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct:1.5 \
                   --output /model \
-              else
-                echo "Model already present, skipping model pull"
-              fi
+              #else
+              #  echo "Model already present, skipping model pull"
+              #fi
 
               echo "Model files in /model:"
               ls -la /model
