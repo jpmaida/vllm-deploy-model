@@ -38,22 +38,7 @@ spec:
           image: 'image-registry.openshift-image-registry.svc:5000/rhaiis-namespace/oras:v1.2.0'
           args:
             - |
-              # TODO: melhorar essa lógica para evitar pull desnecessário do modelo, avaliar aquivos safetensors
-              
-              # set -e
               # Only pull if /model is empty
-              
-              ls -la /model
-              ls -la /model/lost+found
-              
-              #if [ -z "$(ls -A /model)" ]; then
-              #  echo "Pulling model..."
-                # oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct:1.5 \
-              #  oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct-quantized-w8a8:1.5 \
-              #    --output /model \
-              #else
-              #  echo "Model already present, skipping model pull"
-              #fi
 
               DIRECTORY="/model"
               EXTENSION="safetensors"
@@ -108,6 +93,7 @@ spec:
             - '--model=/model'
             - '--served-model-name=granite-3-1-8b-instruct-quantized-w8a8'
             - '--tensor-parallel-size=1'
+            - '--max_model_len=16384'
       serviceAccount: default
       volumes:
         - name: model-volume
