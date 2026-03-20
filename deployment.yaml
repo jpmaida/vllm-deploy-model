@@ -62,8 +62,9 @@ spec:
                   echo "Files with extension .$EXTENSION exist in $DIRECTORY"
                   echo "Model already present, skipping model pull"
               else
-                  oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct-quantized-w8a8:1.5 --output /model
                   echo "No files with extension .$EXTENSION found in $DIRECTORY"
+                  echo "Pulling model..."
+                  oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct-quantized-w8a8:1.5 --output /model
               fi
 
               echo "Model files in /model:"
