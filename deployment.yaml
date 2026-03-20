@@ -47,16 +47,30 @@ spec:
               ls -la /model/lost+found
               
               #if [ -z "$(ls -A /model)" ]; then
-                echo "Pulling model..."
+              #  echo "Pulling model..."
                 # oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct:1.5 \
-                oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct-quantized-w8a8:1.5 \
-                  --output /model \
+              #  oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct-quantized-w8a8:1.5 \
+              #    --output /model \
               #else
               #  echo "Model already present, skipping model pull"
               #fi
 
+              DIRECTORY="/model"
+              EXTENSION="safetensors"
+
+              if find "$DIRECTORY" -maxdepth 1 -type f -name "*.$EXTENSION" | grep -q .; then
+                  echo "Files with extension .$EXTENSION exist in $DIRECTORY"
+                  echo "Model already present, skipping model pull"
+              else
+                  oras pull registry.redhat.io/rhelai1/granite-3-1-8b-instruct-quantized-w8a8:1.5 --output /model
+                  echo "No files with extension .$EXTENSION found in $DIRECTORY"
+              fi
+
               echo "Model files in /model:"
               ls -la /model
+
+              echo "Size"
+              du -sh /model
       serviceAccountName: default
       schedulerName: default-scheduler
       terminationGracePeriodSeconds: 30
