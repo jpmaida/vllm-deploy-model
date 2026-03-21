@@ -1,13 +1,40 @@
-# vllm-deploy-model
+# Deploy do Red Hat Inference Server (VLLM) no OpenShift
+
+## Ambiente
+
+* OpenShift 4.18.21
+* NVIDIA GPU Operator - 24.9.2 provided by NVIDIA Corporation
+* Node Feature Discovery Operator - 4.18.0-202602261953 provided by Red Hat
+
+## Provisionamento
+
+1. Criação do namespace:
+
+```
+oc create -f vllm-namespace.yaml
+```
+
+2. Push da imagem ghcr.io/oras-project/oras:v1.2.0 para o cluster OpenShift:
+
+
+
+```
+podman pull ghcr.io/oras-project/oras:v1.2.0
+podman tag ghcr.io/oras-project/oras:v1.2.0 <registry>/<namespace>/oras:v1.2.0
+podman login <registry> -u <username> -p <password>
+podman push <registry>/<namespace>/oras:v1.2.0
+```
 
 ## Desafios encontrados
 
-1. Não consegui baixar a imagem **ghcr.io/oras-project/oras:v1.2.0**. Tentei criar a secret com os dados de autenticação mas sempre apresentava problemas de interpretação da secret. Não quis gastar tempo com essa investigação. Tive que baixar a imagem localmente e depois fazer o push para o cluster OpenShift.
+1. Devido ao fato do cluster utilizado ter sido um cluster OpenShift provisionado sobre AWS com GPU foi necessário adicionar **tolerations** ao deployment (vllm-deployment.yaml) para que os pods fossem agendados corretamente. Sem isso, os pods ficavam em estado de **Pending**.
+
+2. Não consegui baixar a imagem **ghcr.io/oras-project/oras:v1.2.0**. Tentei criar a secret com os dados de autenticação mas sempre apresentava problemas de interpretação da secret. Não quis gastar tempo com essa investigação. Tive que baixar a imagem localmente e depois fazer o push para o cluster OpenShift.
 
 > [!NOTE]
 > Sem o download do modelo, como *initContainer*, o container **granite** apresentava o erro que o diretório onde o modelo deveria ser montado não existia ou que o ID passado para o comando vllm estava errado.
 
-2. Precisei adicionar um limite para os tokens levantados no momento de deploy do modelo. Na documentação do [Red Hat Inference Server](https://docs.redhat.com/en/documentation/red_hat_ai_inference_server/3.2/html-single/deploying_red_hat_ai_inference_server_in_openshift_container_platform/index#deploying-inference-serving-the-model_install) não existe essa orientação. O erro apresentado de estouro de recurso de cache.
+3. Precisei adicionar um limite para os tokens levantados no momento de deploy do modelo. Na documentação do [Red Hat Inference Server](https://docs.redhat.com/en/documentation/red_hat_ai_inference_server/3.2/html-single/deploying_red_hat_ai_inference_server_in_openshift_container_platform/index#deploying-inference-serving-the-model_install) não existe essa orientação. O erro apresentado de estouro de recurso de cache.
 
 ## Inferências e testes realizados
 
