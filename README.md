@@ -35,7 +35,20 @@ podman login <registry> -u $(oc whoami) -p $(oc whoami -t)$
 podman push <registry>/rhaiis-namespace/oras:v1.2.0
 ```
 
-3. Deploy do modelo:
+3. Criação da secret para acesso aos registries Red Hat e Docker:
+
+> [!NOTE]
+> Por motivos de segurança essa secret não será exposta aqui.
+
+```
+oc create secret generic docker-secret --from-file=.dockercfg=$HOME/.docker/config.json --type=kubernetes.io/dockercfg -n rhaiis-namespace
+```
+
+4. Atualize a secret **hf-secret** (huggingface-secret.yaml)
+
+Atualize a secret **hf-secret** com o token de acesso ao Hugging Face. Essa secret é utilizada para o download do modelo. Acesse sua conta HuggingFace e gere um *access token* com permissão de leitura. Depois, atualize a chave **HF_TOKEN** da secret com o valor do token gerado.
+
+5. Deploy do modelo:
 
 ```
 oc apply -f .
