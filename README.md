@@ -10,7 +10,7 @@
 
 1. Criação do namespace:
 
-```
+```bash
 cat <<EOF | oc apply -f -
 kind: Project
 apiVersion: project.openshift.io/v1
@@ -40,7 +40,7 @@ podman push <registry>/rhaiis-namespace/oras:v1.2.0
 > [!NOTE]
 > Por motivos de segurança essa secret não será exposta aqui.
 
-```
+```bash
 oc create secret generic docker-secret --from-file=.dockercfg=$HOME/.docker/config.json --type=kubernetes.io/dockercfg -n rhaiis-namespace
 ```
 
@@ -50,8 +50,35 @@ Atualize a secret **hf-secret** com o token de acesso ao Hugging Face. Essa secr
 
 5. Deploy do modelo:
 
-```
+```bash
 oc apply -f .
+```
+
+Esta fase demora um pouco mais, pois o modelo precisa ser baixado e preparado para a inferência.
+
+> [!NOTE]
+>
+> Caso exista algum problema de dados corrompidos ou arquivos do modelo faltando durante o download, apague por completo o namespace e repita o passo-a-passo do zero. O processo de deploy do modelo é bem sensível a esses erros e o ideal é recriar tudo para evitar problemas de lixo no volume persistente.
+
+6. Realize um teste de inferência:
+
+Recupere a URL de acesso ao serviço de inferência e realize um teste utilizando o comando `curl`:
+
+```bash
+HOST=$(oc get route granite -n rhaiis-namespace -o jsonpath='{.spec.host}')
+
+curl -X POST https://$HOST/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "granite-3-1-8b-instruct-quantized-w8a8",
+    "messages": [
+        {
+            "role": "user",
+            "content": "What is love?"
+        }
+    ],
+    "temperature": 0.1
+}'
 ```
 
 ## Desafios encontrados
