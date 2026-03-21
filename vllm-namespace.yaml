@@ -1,7 +1,0 @@
-kind: Project
-apiVersion: project.openshift.io/v1
-metadata:
-  name: rhaiis-namespace
-spec:
-  finalizers:
-    - kubernetes

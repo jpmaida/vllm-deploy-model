@@ -11,18 +11,34 @@
 1. Criação do namespace:
 
 ```
-oc create -f vllm-namespace.yaml
+cat <<EOF | oc apply -f -
+kind: Project
+apiVersion: project.openshift.io/v1
+metadata:
+  name: rhaiis-namespace
+spec:
+  finalizers:
+    - kubernetes
+EOF
 ```
 
-2. Push da imagem ghcr.io/oras-project/oras:v1.2.0 para o cluster OpenShift:
+2. Push da imagem **ghcr.io/oras-project/oras:v1.2.0** para o cluster OpenShift:
 
-
+> [!NOTE]
+> 1. O registry do cluster precisa estar exposto para o *push* da imagem.
+> 2. Você precisa estar logado via `oc login` para realizar o login no registry.
 
 ```
 podman pull ghcr.io/oras-project/oras:v1.2.0
-podman tag ghcr.io/oras-project/oras:v1.2.0 <registry>/<namespace>/oras:v1.2.0
-podman login <registry> -u <username> -p <password>
-podman push <registry>/<namespace>/oras:v1.2.0
+podman tag ghcr.io/oras-project/oras:v1.2.0 <registry>/rhaiis-namespace/oras:v1.2.0
+podman login <registry> -u $(oc whoami) -p $(oc whoami -t)$
+podman push <registry>/rhaiis-namespace/oras:v1.2.0
+```
+
+3. Deploy do modelo:
+
+```
+oc apply -f .
 ```
 
 ## Desafios encontrados
